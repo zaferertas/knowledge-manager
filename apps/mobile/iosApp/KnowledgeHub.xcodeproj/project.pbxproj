@@ -1,0 +1,352 @@
+// !$*UTF8*$!
+{
+	"archiveVersion" = 1;
+	"classes" = {
+	};
+	"objectVersion" = 56;
+	"objects" = {
+		A10100000000000000000001 = {
+			"isa" = "PBXFileReference";
+			"path" = "HubModel.swift";
+			"explicitFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000002 = {
+			"isa" = "PBXFileReference";
+			"path" = "KnowledgeHubApp.swift";
+			"explicitFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000003 = {
+			"isa" = "PBXFileReference";
+			"path" = "NotesViews.swift";
+			"explicitFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000004 = {
+			"isa" = "PBXFileReference";
+			"path" = "TagAndAskViews.swift";
+			"explicitFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000005 = {
+			"isa" = "PBXFileReference";
+			"path" = "IOSJourneyTests.swift";
+			"explicitFileType" = "sourcecode.swift";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000006 = {
+			"isa" = "PBXFileReference";
+			"path" = "Info.plist";
+			"explicitFileType" = "text.plist.xml";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000007 = {
+			"isa" = "PBXFileReference";
+			"path" = "../shared/build/XCFrameworks/release/KnowledgeHubShared.xcframework";
+			"explicitFileType" = "wrapper.xcframework";
+			"sourceTree" = "<group>";
+		};
+		A10100000000000000000008 = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"path" = "KnowledgeHub.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		A10100000000000000000009 = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.cfbundle";
+			"path" = "KnowledgeHubUITests.xctest";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		A1010000000000000000000A = {
+			"isa" = "PBXGroup";
+			"children" = (
+				A10100000000000000000008,
+				A10100000000000000000009,
+			);
+			"sourceTree" = "<group>";
+		};
+		A1010000000000000000000B = {
+			"isa" = "PBXGroup";
+			"children" = (
+				A10100000000000000000001,
+				A10100000000000000000002,
+				A10100000000000000000003,
+				A10100000000000000000004,
+				A10100000000000000000006,
+			);
+			"sourceTree" = "<group>";
+			"path" = "KnowledgeHub";
+		};
+		A1010000000000000000000C = {
+			"isa" = "PBXGroup";
+			"children" = (
+				A10100000000000000000005,
+			);
+			"sourceTree" = "<group>";
+			"path" = "KnowledgeHubUITests";
+		};
+		A1010000000000000000000D = {
+			"isa" = "PBXGroup";
+			"children" = (
+				A1010000000000000000000B,
+				A1010000000000000000000C,
+				A10100000000000000000007,
+				A1010000000000000000000A,
+			);
+			"sourceTree" = "<group>";
+		};
+		A1010000000000000000000E = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000001;
+		};
+		A1010000000000000000000F = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000002;
+		};
+		A10100000000000000000010 = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000003;
+		};
+		A10100000000000000000011 = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000004;
+		};
+		A10100000000000000000012 = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				A1010000000000000000000E,
+				A1010000000000000000000F,
+				A10100000000000000000010,
+				A10100000000000000000011,
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A10100000000000000000013 = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000007;
+		};
+		A10100000000000000000014 = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				A10100000000000000000013,
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A10100000000000000000015 = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = A10100000000000000000005;
+		};
+		A10100000000000000000016 = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = (
+				A10100000000000000000015,
+			);
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A10100000000000000000017 = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = A10100000000000000000027;
+			"proxyType" = 1;
+			"remoteGlobalIDString" = A1010000000000000000001D;
+			"remoteInfo" = "KnowledgeHub";
+		};
+		A10100000000000000000018 = {
+			"isa" = "PBXTargetDependency";
+			"target" = A1010000000000000000001D;
+			"targetProxy" = A10100000000000000000017;
+		};
+		A10100000000000000000019 = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.knowledgehub.ios";
+				"INFOPLIST_FILE" = "KnowledgeHub/Info.plist";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"MARKETING_VERSION" = "1.0";
+				"KNOWLEDGE_HUB_API_ORIGIN" = "https://127.0.0.1:3443";
+				"KNOWLEDGE_HUB_WEB_ORIGIN" = "https://native-smoke.example.invalid";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+			};
+			"name" = "Debug";
+		};
+		A1010000000000000000001A = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.knowledgehub.ios";
+				"INFOPLIST_FILE" = "KnowledgeHub/Info.plist";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"MARKETING_VERSION" = "1.0";
+				"KNOWLEDGE_HUB_API_ORIGIN" = "";
+				"KNOWLEDGE_HUB_WEB_ORIGIN" = "";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+			"name" = "Release";
+		};
+		A1010000000000000000001B = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				A10100000000000000000019,
+				A1010000000000000000001A,
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Release";
+		};
+		A1010000000000000000001C = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ();
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A1010000000000000000001D = {
+			"isa" = "PBXNativeTarget";
+			"name" = "KnowledgeHub";
+			"productName" = "KnowledgeHub";
+			"productType" = "com.apple.product-type.application";
+			"productReference" = A10100000000000000000008;
+			"buildConfigurationList" = A1010000000000000000001B;
+			"buildPhases" = (
+				A10100000000000000000012,
+				A10100000000000000000014,
+				A1010000000000000000001C,
+			);
+			"dependencies" = ();
+		};
+		A1010000000000000000001E = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.knowledgehub.ios.uitests";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"TEST_TARGET_NAME" = "KnowledgeHub";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+			};
+			"name" = "Debug";
+		};
+		A1010000000000000000001F = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.knowledgehub.ios.uitests";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"TEST_TARGET_NAME" = "KnowledgeHub";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+			"name" = "Release";
+		};
+		A10100000000000000000020 = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				A1010000000000000000001E,
+				A1010000000000000000001F,
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Release";
+		};
+		A10100000000000000000021 = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ();
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A10100000000000000000022 = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = 2147483647;
+			"files" = ();
+			"runOnlyForDeploymentPostprocessing" = 0;
+		};
+		A10100000000000000000023 = {
+			"isa" = "PBXNativeTarget";
+			"name" = "KnowledgeHubUITests";
+			"productName" = "KnowledgeHubUITests";
+			"productType" = "com.apple.product-type.bundle.ui-testing";
+			"productReference" = A10100000000000000000009;
+			"buildConfigurationList" = A10100000000000000000020;
+			"buildPhases" = (
+				A10100000000000000000016,
+				A10100000000000000000021,
+				A10100000000000000000022,
+			);
+			"dependencies" = (
+				A10100000000000000000018,
+			);
+		};
+		A10100000000000000000024 = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"ARCHS" = "arm64";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"SWIFT_VERSION" = "5.0";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+			};
+			"name" = "Debug";
+		};
+		A10100000000000000000025 = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"ARCHS" = "arm64";
+				"ALWAYS_SEARCH_USER_PATHS" = "NO";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"SWIFT_VERSION" = "5.0";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+			"name" = "Release";
+		};
+		A10100000000000000000026 = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				A10100000000000000000024,
+				A10100000000000000000025,
+			);
+			"defaultConfigurationIsVisible" = 0;
+			"defaultConfigurationName" = "Release";
+		};
+		A10100000000000000000027 = {
+			"isa" = "PBXProject";
+			"buildConfigurationList" = A10100000000000000000026;
+			"compatibilityVersion" = "Xcode 14.0";
+			"developmentRegion" = "en";
+			"knownRegions" = (
+				"en",
+				"Base",
+			);
+			"mainGroup" = A1010000000000000000000D;
+			"productRefGroup" = A1010000000000000000000A;
+			"projectDirPath" = "";
+			"projectRoot" = "";
+			"targets" = (
+				A1010000000000000000001D,
+				A10100000000000000000023,
+			);
+			"attributes" = {
+				"TargetAttributes" = {
+					A1010000000000000000001D = {
+						"CreatedOnToolsVersion" = "16.0";
+					};
+					A10100000000000000000023 = {
+						"CreatedOnToolsVersion" = "16.0";
+						"TestTargetID" = A1010000000000000000001D;
+					};
+				};
+			};
+		};
+	};
+	"rootObject" = A10100000000000000000027;
+}

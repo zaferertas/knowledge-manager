@@ -62,23 +62,56 @@ use the platform's normal TLS trust configuration.
 
 ## Xcode
 
-Build the release XCFramework with:
+The SwiftUI app lives in `iosApp/KnowledgeHub.xcodeproj`. Use Apple Silicon,
+Xcode with an iOS simulator runtime, and iOS 17 or later on the destination.
+From `apps/mobile`, build the static framework and open the project:
 
 ```sh
 ./gradlew :shared:assembleKnowledgeHubSharedReleaseXCFramework
+open iosApp/KnowledgeHub.xcodeproj
 ```
 
-Add `shared/build/XCFrameworks/release/KnowledgeHubShared.xcframework` to
-the consuming target's **Frameworks, Libraries, and Embedded Content** and
-select **Do Not Embed** for this static framework. Swift code can then use:
+The `KnowledgeHub` scheme already links the device and simulator slices
+from `shared/build/XCFrameworks/release/KnowledgeHubShared.xcframework`.
+Rebuild the framework after changes to shared Kotlin. Set
+`KNOWLEDGE_HUB_API_ORIGIN` to the HTTPS API origin and
+`KNOWLEDGE_HUB_WEB_ORIGIN` to an exact HTTPS entry in the backend's
+`WEB_ORIGINS`. Supply origins without a path or trailing slash. Set these
+in the app target's build settings or pass them to `xcodebuild`. The app
+uses the system TLS trust store and restores its session through Keychain
+on launch. Unsaved note drafts remain in memory during backgrounding.
 
-```swift
-import KnowledgeHubShared
+For a physical device, use an HTTPS endpoint reachable from the device and
+trusted by iOS. The simulator fixture’s loopback address is local to the Mac
+and is unsuitable for a physical device. In **Signing & Capabilities** select
+your Apple development team and choose a unique, stable bundle identifier
+for your deployment.
+Changing the signing identity or app identifier can affect Keychain access.
+To prepare a signed release, use **Product → Archive** with the correct
+distribution credentials and provisioning. The app does not require
+credentials in source control or special Keychain sharing entitlements.
 
-let apiBasePath = ApiContract.shared.basePath
+### iOS simulator journey
+
+Follow the PostgreSQL, API build, and certificate steps in
+[Live HTTPS parity](#live-https-parity), then start the HTTPS
+`browser-server.mjs` fixture described under
+[Android instrumented journey](#android-instrumented-journey). It runs the
+v1 API and Graphile Worker against disposable PostgreSQL data with
+deterministic model responses. Boot a fresh disposable simulator and use its
+identifier as `sim_id`. From `apps/mobile`, run:
+
+```sh
+xcrun simctl keychain "$sim_id" add-root-cert "$native_smoke/ca.pem"
+xcodebuild -project iosApp/KnowledgeHub.xcodeproj -scheme KnowledgeHub \
+  -destination "platform=iOS Simulator,id=$sim_id" -parallel-testing-enabled NO \
+  KNOWLEDGE_HUB_API_ORIGIN=https://127.0.0.1:3443 \
+  KNOWLEDGE_HUB_WEB_ORIGIN=https://native-smoke.example.invalid test
 ```
 
-Rebuild the XCFramework when shared Kotlin code changes.
+The journey is fixture-only. A skipped test does not verify the milestone.
+After the test, stop the fixture so it drops the test database, and remove
+the disposable simulator to discard its fixture trust and Keychain data.
 
 ## Shared API checks
 

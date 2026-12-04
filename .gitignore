@@ -8,3 +8,5 @@ coverage/
 *.tsbuildinfo
 apps/web/test-results/
 apps/web/playwright-report/
+apps/mobile/iosApp/**/xcuserdata/
+apps/mobile/iosApp/DerivedData/

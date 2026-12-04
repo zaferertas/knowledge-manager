@@ -212,14 +212,20 @@ Work one milestone or coherent sub-step at a time. A milestone is complete only 
 
 **Depends on:** Milestone 9; may run alongside Android. **Goal:** iOS matches the same product capabilities with its own UI.
 
-- [ ] Integrate shared KMP framework into Xcode project; implement native SwiftUI screens/navigation.
-- [ ] Implement registration/session lifecycle with Keychain-backed storage; note/tag CRUD/filter and indexing states.
-- [ ] Add one-shot Ask view, error/abstention states and navigation to authorized cited notes; handle iOS app lifecycle and network interruptions.
-- [ ] Document simulator/device setup and signing/release dependencies without checking in secrets.
+- [x] Integrate shared KMP framework into Xcode project; implement native SwiftUI screens/navigation.
+- [x] Implement registration/session lifecycle with Keychain-backed storage; note/tag CRUD/filter and indexing states.
+- [x] Add one-shot Ask view, error/abstention states and navigation to authorized cited notes; handle iOS app lifecycle and network interruptions.
+- [x] Document simulator/device setup and signing/release dependencies without checking in secrets.
 
 **Tests:** iOS simulator UI smoke, common KMP tests, secure storage/expiry tests and contract tests against the same API.
 
 **Exit:** iOS client completes the same core journeys against `/api/v1`; requires macOS/Xcode for an actual verified build (record limitations honestly otherwise).
+
+**Build and regression verification**
+
+`:shared:assembleKnowledgeHubSharedReleaseXCFramework` rebuilt both ARM64 slices. Xcode built and linked the SwiftUI app for the simulator and for a generic iOS device in Release with signing disabled. `:shared:testAndroidHostTest` passed 15 tests, including the OpenAPI contract check. `:shared:iosSimulatorArm64Test --rerun` passed 14, including expiry, revocation and session persistence. `node --env-file-if-exists=.env scripts/verify.mjs ci` passed against PostgreSQL with pgvector, and `pnpm test:e2e` passed both web tests using Opera's Chromium executable. See the [Xcode setup and test commands](../apps/mobile/README.md#xcode).
+
+`xcodebuild test` passed the HTTPS fixture journey on an iPhone 18 Pro simulator running iOS 27.2 (1 passed, 0 skipped). It covered registration, sign-in and sign-out, Keychain-backed restoration after process relaunch, note CRUD, tag CRUD and assignment, filtering, ready indexing and reindexing, and Ask failure, abstention and citation navigation. Draft recovery after backgrounding was observed in an earlier run. That interaction was removed from the repeatable smoke because XCTest intermittently blocked on a simulator animation notification. Physical-device checks, explicit network-disconnect UI testing, and distribution signing remain for Milestone 12.
 
 ### Milestone 12 — Mobile parity, security and release gate
 

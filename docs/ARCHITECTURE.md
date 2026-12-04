@@ -96,7 +96,7 @@ personal-knowledge-hub/
 │   └── mobile/
 │       ├── README.md          # Native setup and verification
 │       ├── androidApp/        # Milestone 10, Compose and Navigation 3
-│       ├── iosApp/            # Future: Milestone 11, SwiftUI
+│       ├── iosApp/            # Milestone 11, SwiftUI and Xcode
 │       └── shared/            # Milestone 9, KMP/Ktor
 ├── packages/
 │   ├── database/              # Drizzle schema, client, migrations
