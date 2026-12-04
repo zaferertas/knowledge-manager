@@ -18,9 +18,13 @@ final class IOSJourneyTests: XCTestCase {
         enter(email, into: app.textFields["Email"])
         enter(password, into: app.secureTextFields["Password"])
         tap(app.buttons["Register"])
-        tapNotesAfterAuthentication(app, button: app.buttons["New note"])
+        tapAfterPasswordPrompt(app, target: app.buttons["New note"])
         enter("Field station", into: app.textFields["Title"])
-        enter("The field station uses a yellow radio.", into: app.textViews["note-body"])
+        let body = app.textViews["note-body"]
+        shown(body)
+        XCTAssertEqual(body.label, "Body")
+        tapAfterPasswordPrompt(app, target: body)
+        body.typeText("The field station uses a yellow radio.")
         tap(app.buttons["Save note"])
         waitForIndexing(app)
         tap(app.buttons["Reindex note"])
@@ -85,17 +89,17 @@ final class IOSJourneyTests: XCTestCase {
         enter(password, into: app.secureTextFields["Password"])
         tap(app.buttons["Sign in"])
         shown(app.staticTexts["No notes yet."])
-        tapNotesAfterAuthentication(app, button: signOut)
+        tapAfterPasswordPrompt(app, target: signOut)
     }
 
     @MainActor
-    private func tapNotesAfterAuthentication(_ app: XCUIApplication, button: XCUIElement) {
+    private func tapAfterPasswordPrompt(_ app: XCUIApplication, target: XCUIElement) {
         let local = app.descendants(matching: .any)["Not Now"].firstMatch
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
             .descendants(matching: .any)["Not Now"].firstMatch
         let ready = NSPredicate { _, _ in
             (local.exists && local.isHittable) || (system.exists && system.isHittable) ||
-                (button.exists && button.isHittable && button.isEnabled)
+                (target.exists && target.isHittable && target.isEnabled)
         }
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ready, object: nil)],
                                       timeout: 25), .completed, app.debugDescription)
@@ -106,8 +110,8 @@ final class IOSJourneyTests: XCTestCase {
             system.tap()
             XCTAssertTrue(system.waitForNonExistence(timeout: 5))
         }
-        waitUntilHittable(button)
-        tap(button)
+        waitUntilHittable(target)
+        tap(target)
     }
 
     @MainActor

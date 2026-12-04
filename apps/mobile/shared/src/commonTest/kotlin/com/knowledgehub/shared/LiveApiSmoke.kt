@@ -57,6 +57,24 @@ internal suspend fun runLiveApiSmoke(
             }
             noteId = initial.createNote(CreateNote("Synthetic parity note")).id
             assertEquals(noteId, initial.notes().items.single().id)
+            val tag = initial.createTag("Synthetic private tag")
+            initial.assignTags(noteId, listOf(tag.id))
+            val other = KtorApi(apiOrigin, liveDeploymentOrigin, newClient())
+            try {
+                other.register(Credentials("${Uuid.random()}@example.invalid", credentials.password))
+                assertTrue(other.notes().items.isEmpty())
+                assertTrue(other.tags().isEmpty())
+                assertEquals(404, assertFailsWith<ApiFailure.Http> { other.note(noteId) }.status)
+                assertEquals(404, assertFailsWith<ApiFailure.Http> { other.deleteNote(noteId) }.status)
+                val otherNote = other.createNote(CreateNote("Second account note"))
+                assertEquals(404, assertFailsWith<ApiFailure.Http> {
+                    other.assignTags(otherNote.id, listOf(tag.id))
+                }.status)
+                assertTrue(other.note(otherNote.id).tagIds.isEmpty())
+                other.logout()
+            } finally {
+                other.close()
+            }
         } finally {
             initial.close()
         }

@@ -21,6 +21,7 @@ test('real pre-commit blocks private env, premature mobile, and rewrite of migra
   try {
     for (const item of [
       'AGENTS.md', 'README.md', '.gitignore', 'docs', 'scripts', '.githooks',
+      '.github/workflows',
       'apps/mobile/README.md', 'apps/api/test/mobile-server.mjs',
     ]) {
       fs.cpSync(path.join(ROOT, item), path.join(temp, item), { recursive: true });

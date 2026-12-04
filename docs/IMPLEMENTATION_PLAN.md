@@ -231,14 +231,17 @@ Work one milestone or coherent sub-step at a time. A milestone is complete only 
 
 **Depends on:** Milestones 10 and 11. **Goal:** Ship reproducible native clients without destabilizing the web app.
 
-- [ ] Verify contract parity across web, Android and iOS; no undocumented endpoints or divergent semantics.
+- [x] Verify contract parity across web, Android and iOS; no undocumented endpoints or divergent semantics.
 - [ ] Run real-device/simulator auth and storage checks, reconnect/error paths, source links, accessibility, and no cross-user leakage.
 - [ ] Verify Android/iOS builds, lock dependencies, document signing distribution and privacy behavior, and configure platform CI runners where available.
-- [ ] Re-run backend/web regression gates after any mobile-driven API changes; record release evidence and remaining risks.
+- [x] Re-run backend/web regression gates after any mobile-driven API changes; record release evidence and remaining risks.
 
 **Tests:** Both native UI smoke suites + KMP shared tests + API/web regression + secure-session tests.
 
 **Exit:** Android and iOS builds and release evidence exist; both deliver notes/tags/Ask parity without offline sync, rich text or unrelated features.
+
+See the [mobile release review](releases/mobile.md) for the repeatable checks,
+local results, and remaining distribution and device verification.
 
 ## Tracking and cross-cutting quality
 

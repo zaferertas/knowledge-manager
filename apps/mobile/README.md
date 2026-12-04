@@ -6,13 +6,19 @@ when adding shared networking and DTOs.
 
 ## Prerequisites
 
-- JDK 17 and the checked-in Gradle wrapper
+- JDK 25 and the checked-in Gradle wrapper
 - Android Studio with Android SDK Platform 37.0. Set `ANDROID_HOME` or let
   Android Studio generate a local `local.properties`.
 - Apple Silicon macOS with Xcode selected as the active developer directory and
   its iOS SDK installed. The framework targets ARM64 devices and ARM64 simulators.
 
 Run the commands below from `apps/mobile`.
+
+The Android app and shared module commit Gradle dependency locks for the
+release, lint, and test configurations. When changing a dependency, run the
+Gradle commands in the [mobile workflow](../../.github/workflows/mobile.yml)
+with `--write-locks` on a Mac with both SDKs installed and review the lockfile
+diff. The SwiftUI project uses the locally built XCFramework and Apple SDKs.
 
 ## Android Studio
 
@@ -142,7 +148,10 @@ session. With an Android emulator or device connected, run the storage check wit
 
 The opt-in smoke tests register a synthetic account, verify Origin and CSRF
 rejection, create a note, reopen the client, edit and delete the note, and verify
-server revocation after logout. The test clients trust only a disposable CA.
+server revocation after logout. A second account checks that private notes and
+tags stay out of list results, guessed note IDs return 404 on read and delete,
+and cross-account tag assignment returns 404 without changing the note.
+The test clients trust only a disposable CA.
 
 From the repository root, start the local PostgreSQL service, generate the
 fixture certificates, and run the [HTTPS fixture](../api/test/mobile-server.mjs).
