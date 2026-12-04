@@ -93,11 +93,11 @@ personal-knowledge-hub/
 │   │       ├── api/
 │   │       ├── components/
 │   │       └── app/
-│   └── mobile/                 # Phase A: README placeholder only
-│       ├── README.md          # Deferred native implementation
-│       ├── androidApp/        # Future: Milestone 10, Compose
+│   └── mobile/
+│       ├── README.md          # Native setup and verification
+│       ├── androidApp/        # Milestone 10, Compose and Navigation 3
 │       ├── iosApp/            # Future: Milestone 11, SwiftUI
-│       └── shared/            # Future: Milestone 9, KMP/Ktor
+│       └── shared/            # Milestone 9, KMP/Ktor
 ├── packages/
 │   ├── database/              # Drizzle schema, client, migrations
 │   ├── api-contract/          # Types/schema or generated TS bindings
@@ -107,7 +107,7 @@ personal-knowledge-hub/
     └── docker/
 ```
 
-Mobile subdirectories in this layout are **future targets**, not initial scaffolding. The braces are shorthand for separate directories. Create only the directories needed for the current milestone; **do create `apps/mobile/README.md` at bootstrap** even before a full Gradle/Xcode project exists. `apps/mobile` is not a pnpm workspace package. Avoid a fake, non-buildable KMP scaffold. The existing UI and API must meet Milestone 8 release criteria before real mobile projects begin.
+Mobile subdirectories are added at their respective milestones. The braces are shorthand for separate directories. Create only the directories needed for the current milestone; **do create `apps/mobile/README.md` at bootstrap** even before a full Gradle/Xcode project exists. `apps/mobile` is not a pnpm workspace package. Avoid a fake, non-buildable KMP scaffold. The existing UI and API must meet Milestone 8 release criteria before real mobile projects begin.
 
 ## 5. Backend module ownership
 

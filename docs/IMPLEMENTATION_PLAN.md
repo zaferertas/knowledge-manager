@@ -197,14 +197,16 @@ Work one milestone or coherent sub-step at a time. A milestone is complete only 
 
 **Depends on:** Milestone 9. **Goal:** Android can complete every approved core journey.
 
-- [ ] Implement Compose navigation, login/register/logout and secure session lifecycle.
-- [ ] Build note list/detail/create/edit/delete; tags CRUD/assignment/filter; indexing status and retry behavior.
-- [ ] Add one-shot Ask UI, loading/errors/abstention, source-note navigation, accessible labels and rotation/lifecycle recovery.
-- [ ] Document emulator/device configuration, local backend connectivity and release build steps.
+- [x] Implement Compose navigation, login/register/logout and secure session lifecycle.
+- [x] Build note list/detail/create/edit/delete; tags CRUD/assignment/filter; indexing status and retry behavior.
+- [x] Add one-shot Ask UI, loading/errors/abstention, source-note navigation, accessible labels and rotation/lifecycle recovery.
+- [x] Document emulator/device configuration, local backend connectivity and release build steps.
 
 **Tests:** Android instrumented UI smoke + KMP tests; API integration for auth, CRUD/tag, RAG sources and user isolation.
 
 **Exit:** Android app runs against existing `/api/v1`, preserves private credentials securely, and passes core journeys without new backend feature work.
+
+**Verification:** `:androidApp:connectedDebugAndroidTest` passed on the Android 17 emulator using the real HTTPS v1 API, PostgreSQL, Graphile Worker, and deterministic model responses. The journey covered registration, sign-in/sign-out, encrypted session restoration, draft recovery on activity recreation, note and tag CRUD, tag assignment and filtering, reindexing, and Ask error, abstention and citation navigation. `:androidApp:assembleRelease` and `:androidApp:lintDebug` passed. `:shared:testAndroidHostTest` passed 15 tests, including the OpenAPI contract check, and `:shared:iosSimulatorArm64Test` passed 14. `:shared:connectedAndroidDeviceTest` passed 16, including Android Keystore storage and live HTTPS parity. The release manifest and APK excluded the debug fixture CA. `node --env-file-if-exists=.env scripts/verify.mjs ci` passed the backend integration suite, including account isolation and RAG evidence validation, and `pnpm test:e2e` passed both web tests. See the [Android setup and smoke commands](../apps/mobile/README.md#android-studio). Physical-device checks and release signing remain part of the native release gate.
 
 ### Milestone 11 — iOS native app (SwiftUI)
 

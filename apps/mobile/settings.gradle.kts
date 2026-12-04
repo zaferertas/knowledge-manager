@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "knowledge-hub-mobile"
 include(":shared")
+include(":androidApp")

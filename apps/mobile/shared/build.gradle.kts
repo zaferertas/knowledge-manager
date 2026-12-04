@@ -2,9 +2,9 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
-    kotlin("multiplatform") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
-    id("com.android.kotlin.multiplatform.library") version "9.5.3"
+    kotlin("multiplatform")
+    kotlin("plugin.serialization")
+    id("com.android.kotlin.multiplatform.library")
 }
 
 kotlin {

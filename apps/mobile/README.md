@@ -1,4 +1,4 @@
-# Knowledge Hub mobile shared library
+# Knowledge Hub mobile
 
 The `:shared` Kotlin Multiplatform module builds an Android library and a
 static iOS framework. Open the [versioned v1 OpenAPI contract](../../docs/api/v1.openapi.json)
@@ -22,7 +22,43 @@ Open `apps/mobile` as a Gradle project and sync. Build the Android AAR with:
 ./gradlew :shared:assembleAndroidMain
 ```
 
-A future Android app in this Gradle project can depend on `project(":shared")`.
+The `:androidApp` module uses Jetpack Compose and Navigation 3. Its ViewModel
+holds the session UI, navigation stack, note drafts, and Ask state in memory
+across rotation. A fresh process checks the encrypted session with
+`/auth/me` and opens Notes. Unsaved note and question text lives in memory.
+
+Use an Android 6.0 (API 23) or newer emulator or device. Configure the API
+origin and the exact HTTPS web origin in the server's `WEB_ORIGINS`.
+Use `-P` options or set `knowledgeHubApiOrigin` and `knowledgeHubWebOrigin`
+in your user Gradle properties for Android Studio. The web origin defaults
+to the API origin.
+
+```sh
+./gradlew :androidApp:installDebug \
+  -PknowledgeHubApiOrigin=https://api.example.test \
+  -PknowledgeHubWebOrigin=https://notes.example.test
+```
+
+Open Knowledge Hub on the device. For a real deployment, use an HTTPS
+endpoint reachable from the device and a certificate trusted by Android.
+To connect to a local HTTPS server bound to the development machine, run
+`adb reverse tcp:3443 tcp:3443` and configure the API origin as
+`https://127.0.0.1:3443`. Its certificate needs a matching IP SAN. For a
+disposable local CA, use the debug-only setup below.
+
+Build the unsigned release APK with the deployment origins, then use
+Android Studio's **Generate Signed App Bundle or APK** with your release
+keystore. Keep signing credentials outside the repository. Use
+`:androidApp:bundleRelease` to build an unsigned bundle from Gradle.
+
+```sh
+./gradlew :androidApp:assembleRelease \
+  -PknowledgeHubApiOrigin=https://api.example.test \
+  -PknowledgeHubWebOrigin=https://notes.example.test
+```
+
+The APK is under `androidApp/build/outputs/apk/release/`. Release builds
+use the platform's normal TLS trust configuration.
 
 ## Xcode
 
@@ -128,5 +164,54 @@ to restore the session before reading, editing, and deleting the note and
 logging out. Delete the disposable simulator when finished.
 
 See [Milestone 9](../../docs/IMPLEMENTATION_PLAN.md#milestone-9--kmp-shared-foundation-and-api-parity)
-for remaining work and [ADR-009](../../docs/adr/009-native-session-transport.md)
-for the proposed native session design.
+for verification results and [ADR-009](../../docs/adr/009-native-session-transport.md)
+for the native session design.
+
+## Android instrumented journey
+
+Follow the PostgreSQL, API build, and certificate setup under
+[Live HTTPS parity](#live-https-parity). Start this fixture in place of
+`mobile-server.mjs`, from the repository root:
+
+```sh
+node --env-file-if-exists=.env apps/api/test/browser-server.mjs \
+  "$native_smoke/server.key" "$native_smoke/server.pem"
+```
+
+This runs the real HTTPS API and Graphile Worker with deterministic model
+responses against a disposable database. Use a disposable emulator or
+fresh app install for the test. The debug CA configuration requires API 24
+or newer. In the terminal with the certificate files,
+create a debug manifest and resources in the temporary directory:
+
+```sh
+mkdir -p "$native_smoke/res/raw" "$native_smoke/res/xml"
+cp "$native_smoke/ca.pem" "$native_smoke/res/raw/fixture_ca.pem"
+cat > "$native_smoke/AndroidManifest.xml" <<'EOF'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/fixture_tls" />
+</manifest>
+EOF
+cat > "$native_smoke/res/xml/fixture_tls.xml" <<'EOF'
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <trust-anchors><certificates src="@raw/fixture_ca" /></trust-anchors>
+    </domain-config>
+</network-security-config>
+EOF
+```
+
+With a single emulator or device connected, run from `apps/mobile`:
+
+```sh
+adb reverse tcp:3443 tcp:3443
+./gradlew :androidApp:connectedDebugAndroidTest \
+  -PknowledgeHubApiOrigin=https://127.0.0.1:3443 \
+  -PknowledgeHubWebOrigin=https://native-smoke.example.invalid \
+  "-PknowledgeHubDebugTlsDir=$native_smoke"
+adb reverse --remove tcp:3443
+```
+
+Stop the fixture with Ctrl-C to drop the disposable database. The test
+uses synthetic accounts and runs only with the local fixture API origin.
