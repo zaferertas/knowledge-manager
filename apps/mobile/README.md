@@ -1,7 +1,132 @@
-# Native mobile clients — deferred
+# Knowledge Hub mobile shared library
 
-This folder is a **placeholder, not a Kotlin/Gradle/Xcode project**.
+The `:shared` Kotlin Multiplatform module builds an Android library and a
+static iOS framework. Open the [versioned v1 OpenAPI contract](../../docs/api/v1.openapi.json)
+when adding shared networking and DTOs.
 
-Do not add actual mobile source until the backend and web MVP pass Milestone 8 and a human-reviewed `docs/releases/web-mvp.json` release decision is recorded.
+## Prerequisites
 
-Then follow [Milestones 9–12](../../docs/IMPLEMENTATION_PLAN.md): KMP shared domain/networking + secure sessions, Android Jetpack Compose, iOS SwiftUI, and platform parity/release verification. Both clients consume the existing `/api/v1` API; no offline sync or additional product scope is included.
+- JDK 17 and the checked-in Gradle wrapper
+- Android Studio with Android SDK Platform 37.0. Set `ANDROID_HOME` or let
+  Android Studio generate a local `local.properties`.
+- Apple Silicon macOS with Xcode selected as the active developer directory and
+  its iOS SDK installed. The framework targets ARM64 devices and ARM64 simulators.
+
+Run the commands below from `apps/mobile`.
+
+## Android Studio
+
+Open `apps/mobile` as a Gradle project and sync. Build the Android AAR with:
+
+```sh
+./gradlew :shared:assembleAndroidMain
+```
+
+A future Android app in this Gradle project can depend on `project(":shared")`.
+
+## Xcode
+
+Build the release XCFramework with:
+
+```sh
+./gradlew :shared:assembleKnowledgeHubSharedReleaseXCFramework
+```
+
+Add `shared/build/XCFrameworks/release/KnowledgeHubShared.xcframework` to
+the consuming target's **Frameworks, Libraries, and Embedded Content** and
+select **Do Not Embed** for this static framework. Swift code can then use:
+
+```swift
+import KnowledgeHubShared
+
+let apiBasePath = ApiContract.shared.basePath
+```
+
+Rebuild the XCFramework when shared Kotlin code changes.
+
+## Shared API checks
+
+```sh
+./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test
+```
+
+The Android host test checks the shared repositories against the checked-in
+OpenAPI operations. Both targets run fake API tests for pagination, errors,
+retry behavior, and session lifecycle. The transport uses HTTPS, a 15-second
+request timeout (160 seconds for Ask), and one retry for GET responses with
+status 502, 503, or 504.
+
+Use `createPersistentApi` with the HTTPS API origin and the exact HTTPS
+deployment origin allowed by the server's `WEB_ORIGINS`. Android also takes an
+application context. Keep one client per API origin and close it when finished.
+On launch, call `me()` before opening authenticated screens. This checks the
+saved cookie with the API and refreshes the in-memory CSRF token. A 401 means
+sign-in is required. A network failure leaves the saved session available to retry.
+
+Android stores the cookie and expiry in an encrypted file under the app's
+no-backup directory. iOS stores them in a device-only Keychain item. Both scope
+the record to the API origin. The direct `KtorApi` constructor uses an in-memory
+session. With an Android emulator or device connected, run the storage check with
+`./gradlew :shared:connectedAndroidDeviceTest`.
+
+## Live HTTPS parity
+
+The opt-in smoke tests register a synthetic account, verify Origin and CSRF
+rejection, create a note, reopen the client, edit and delete the note, and verify
+server revocation after logout. The test clients trust only a disposable CA.
+
+From the repository root, start the local PostgreSQL service, generate the
+fixture certificates, and run the [HTTPS fixture](../api/test/mobile-server.mjs).
+Use the printed temporary directory in the mobile test terminal. Stop the
+fixture with Ctrl-C to drop its test database.
+
+```sh
+docker compose -f infra/compose.yaml up -d --wait postgres
+pnpm --filter @knowledge-hub/api build
+native_smoke=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=Knowledge Hub smoke CA' \
+  -keyout "$native_smoke/ca.key" -out "$native_smoke/ca.pem"
+openssl req -new -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' \
+  -keyout "$native_smoke/server.key" -out "$native_smoke/server.csr"
+printf '%s\n' 'subjectAltName=IP:127.0.0.1' 'extendedKeyUsage=serverAuth' > "$native_smoke/server.ext"
+openssl x509 -req -in "$native_smoke/server.csr" -CA "$native_smoke/ca.pem" \
+  -CAkey "$native_smoke/ca.key" -CAcreateserial -days 2 -extfile "$native_smoke/server.ext" \
+  -out "$native_smoke/server.pem"
+openssl x509 -in "$native_smoke/ca.pem" -outform DER -out "$native_smoke/ca.der"
+printf '%s\n' "$native_smoke"
+node --env-file-if-exists=.env apps/api/test/mobile-server.mjs \
+  "$native_smoke/server.key" "$native_smoke/server.pem"
+```
+
+From `apps/mobile`, set `native_smoke` to that directory. With one Android
+emulator or device connected, run:
+
+```sh
+adb reverse tcp:3443 tcp:3443
+./gradlew :shared:connectedAndroidDeviceTest \
+  -PmobileSmokeOrigin=https://127.0.0.1:3443 \
+  "-PmobileSmokeCertificate=$(openssl base64 -A -in "$native_smoke/ca.der")"
+adb reverse --remove tcp:3443
+```
+
+With one iOS simulator booted, compile and run the named Darwin test:
+
+```sh
+./gradlew :shared:linkDebugTestIosSimulatorArm64
+SIMCTL_CHILD_MOBILE_SMOKE_ORIGIN=https://127.0.0.1:3443 \
+SIMCTL_CHILD_MOBILE_SMOKE_CERTIFICATE="$(openssl base64 -A -in "$native_smoke/ca.der")" \
+xcrun simctl spawn booted "$PWD/shared/build/bin/iosSimulatorArm64/debugTest/test.kexe" \
+  --ktest_filter='*IosLiveApiTest*'
+```
+
+The iOS command-line run uses an in-memory test store. For the Keychain check,
+use a signed iOS simulator app with its own Keychain access group and
+`createPersistentApi`. Trust the fixture CA only on a disposable simulator
+with `xcrun simctl keychain <device> add-root-cert "$native_smoke/ca.pem"`.
+Register and create a note, terminate and relaunch the app, then call `me()`
+to restore the session before reading, editing, and deleting the note and
+logging out. Delete the disposable simulator when finished.
+
+See [Milestone 9](../../docs/IMPLEMENTATION_PLAN.md#milestone-9--kmp-shared-foundation-and-api-parity)
+for remaining work and [ADR-009](../../docs/adr/009-native-session-transport.md)
+for the proposed native session design.

@@ -174,14 +174,24 @@ Work one milestone or coherent sub-step at a time. A milestone is complete only 
 
 **Depends on:** Milestone 8 signed off. **Goal:** Shared Kotlin networking/domain foundation that consumes the existing backend without widening MVP scope.
 
-- [ ] Replace `apps/mobile/README.md` placeholder with a real buildable Gradle KMP `shared` module plus minimal Android Studio/Xcode integration, no TypeScript imports.
-- [ ] Define shared DTOs/domain/repository interfaces, Ktor transport, error mapping, pagination, retries/timeouts and contract compatibility from a versioned OpenAPI spec (generated or tested against it).
-- [ ] Choose and document native auth strategy against cookie-backed sessions: secure Android/iOS credential persistence, CSRF/origin handling, expiry/revocation, logout and no browser `HttpOnly` assumptions. Seek an ADR if API changes are necessary.
-- [ ] Use platform abstractions for Keystore/Keychain-backed session persistence; never commit tokens or note bodies to logs. Keep first release online-only, with no offline sync.
+- [x] Replace `apps/mobile/README.md` placeholder with a real buildable Gradle KMP `shared` module plus minimal Android Studio/Xcode integration, no TypeScript imports.
+- [x] Define shared DTOs/domain/repository interfaces, Ktor transport, error mapping, pagination, retries/timeouts and contract compatibility from a versioned OpenAPI spec (generated or tested against it).
+- [x] Choose and document native auth strategy against cookie-backed sessions: secure Android/iOS credential persistence, CSRF/origin handling, expiry/revocation, logout and no browser `HttpOnly` assumptions. Seek an ADR if API changes are necessary.
+- [x] Use platform abstractions for Keystore/Keychain-backed session persistence; never commit tokens or note bodies to logs. Keep first release online-only, with no offline sync.
 
 **Tests:** KMP common unit/contract tests, fake API, real API auth/CRUD smoke on appropriate targets, secure-storage interface tests.
 
 **Exit:** Buildable shared module and verified session + note API parity on Android/iOS targets; any cross-platform API change covered by web regressions.
+
+**Foundation verification:** From `apps/mobile`, `./gradlew --offline :shared:assemble :shared:assembleKnowledgeHubSharedReleaseXCFramework` built the Android AAR and the iOS ARM64 device and simulator slices. `javap` found the shared API path accessor in the AAR, and `xcrun swiftc -typecheck` verified the Swift import against both framework slices. The [mobile setup guide](../apps/mobile/README.md) documents how to consume both outputs. Native session and API parity checks remain open.
+
+**Transport verification:** `:shared:testAndroidHostTest` exercised all 16 user-facing operations against the checked-in OpenAPI contract. The five common fake API tests passed on the Android host and with `:shared:iosSimulatorArm64Test`. They verified pagination, read retries, write failures, redirect handling, timeout and network error mapping, and Ask abstention. The Android AAR and release XCFramework rebuilt successfully. The next step is cookie-backed native session handling and live API parity tests under [ADR-009](adr/009-native-session-transport.md).
+
+**Session progress:** The shared client now keeps the v1 cookie and CSRF token in memory. Five additional fake API tests passed on the Android host and iOS simulator, covering cookie scope, Origin and CSRF headers, expiry and revocation, logout retry, and concurrent session replacement. `pnpm --filter @knowledge-hub/api test:integration` passed against local PostgreSQL. Secure storage, restart recovery, and live HTTPS parity on both platforms remain open.
+
+**Persistence verification:** The Android host and iOS simulator suites passed four shared tests for restoring after restart, obtaining a fresh CSRF token, retrying after network loss, and removing revoked, expired, malformed, or logged-out sessions. `:shared:connectedAndroidDeviceTest` passed on the Android emulator, verifying encryption at rest, origin isolation, reopening, update, and deletion. The Android AAR and the iOS device and simulator frameworks rebuilt. The iOS command-line test runner returned Keychain status `-25291`, and the temporary simulator test app failed to launch, so the iOS Keychain runtime check and live HTTPS parity remain open.
+
+**Live HTTPS verification:** The [mobile smoke fixture](../apps/mobile/README.md#live-https-parity) ran the real Nest API against disposable PostgreSQL data. Android's `:shared:connectedAndroidDeviceTest` passed with OkHttp and Android Keystore storage. The iOS simulator passed the named Darwin test with the in-memory test store. Both runs exercised registration, sign-in, Origin and CSRF rejection, session restore, note CRUD, and server revocation after logout. A separate ad hoc-signed SwiftUI app linked against the release XCFramework passed both phases on a disposable iOS simulator. The first process registered and created and listed a note, then the second process restored the Keychain-backed session with `me()`, read, edited, and deleted the note, and logged out. The Android AAR and the device and simulator XCFramework slices built successfully. Physical-device testing remains part of the later native release gate.
 
 ### Milestone 10 — Android native app (Jetpack Compose)
 

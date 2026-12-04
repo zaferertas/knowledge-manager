@@ -19,7 +19,10 @@ function mustGit(root, ...args) {
 test('real pre-commit blocks private env, premature mobile, and rewrite of migrations', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pkh-git-hooks-'));
   try {
-    for (const item of ['AGENTS.md', 'README.md', '.gitignore', 'docs', 'scripts', '.githooks']) {
+    for (const item of [
+      'AGENTS.md', 'README.md', '.gitignore', 'docs', 'scripts', '.githooks',
+      'apps/mobile/README.md', 'apps/api/test/mobile-server.mjs',
+    ]) {
       fs.cpSync(path.join(ROOT, item), path.join(temp, item), { recursive: true });
     }
     fs.writeFileSync(path.join(temp, 'docs/releases/web-mvp.json'), JSON.stringify({

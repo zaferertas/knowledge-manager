@@ -1,9 +1,11 @@
 # ADR-009 — Native session transport
 
-Status: Proposed for Milestone 9. The web MVP ships the existing v1 cookie-backed protocol.
+Status: Accepted for Milestone 9. Native clients use the existing v1 cookie-backed protocol.
 
-Test Ktor with an HTTPS, host-scoped cookie jar that stores the opaque session credential using Android Keystore-backed encrypted storage and iOS Keychain. Keep the CSRF token in memory and obtain it from registration, login, or `GET /api/v1/auth/me` after restart. Send the documented token on authenticated writes and supply an exact deployment-configured origin for routes that require it. Verify behavior on both targets, including whether the network engine permits the explicit Origin header. Native cookie handling must enforce HTTPS and host scope independently of browser flags.
+The shared client implements the existing cookie protocol. Its API endpoint and Origin header are configured separately as HTTPS origins. The client accepts the v1 `__Host-kh_session` cookie only on successful registration or login and keeps it scoped to the configured API endpoint. The persistent client saves the cookie credential and expiry under that origin, using Android Keystore AES-GCM with an app-private no-backup file or iOS Keychain with `WhenUnlockedThisDeviceOnly` accessibility. The client keeps the CSRF token in memory and refreshes it with `GET /api/v1/auth/me` when restoring a saved cookie. A protected 401 clears the session that sent the request, and a successful logout clears it after server confirmation.
+
+The [live HTTPS smoke](../../apps/mobile/README.md#live-https-parity) verified the configured Origin and CSRF headers with both target engines. Android exercised Keystore during the live restore and logout flow. A signed iOS simulator app exercised the Keychain store against the same HTTPS fixture, including restoration after process termination and relaunch. Native cookie handling enforces HTTPS and host scope independently of browser flags.
 
 On session expiry or revocation, clear local credentials and return to sign-in. On logout, revoke the server session before reporting successful logout. A network failure leaves revocation unconfirmed and should allow a retry. Validate app restart, logout, revocation, origin and CSRF rejection, and secure storage on both targets. The server continues to enforce ownership through the authenticated principal.
 
-The decision depends on that parity test. If either platform cannot safely use the existing cookie protocol, propose a separate authenticated transport in a reviewed ADR with compatibility and revocation behavior, and rerun API and web regressions before changing v1.
+Any future transport change requires a reviewed ADR covering compatibility and revocation, with API and web regression verification.
