@@ -28,4 +28,4 @@ The workspace verifier installs with the frozen lockfile, lints, typechecks, run
 
 ## Release decision
 
-Review the [live-model evidence and limitations](../evaluation/web-mvp.md) and the [native session proposal](../adr/009-native-session-transport.md). The reviewer records their decision in [web-mvp.json](web-mvp.json) after reviewing a hosted Guardrails run for the release candidate. The [gate instructions](../HOOKS.md#mobile-release-approval-record) define the required fields. Milestones 9–12 remain deferred until the recorded decision is approved.
+The maintainer (`zaferertas`) approved the web MVP after reviewing the release evidence and the successful [Guardrails run #14](https://github.com/zaferertas/knowledge-manager/actions/runs/47369412062) for `7b670f9` on `main`. The [approval record](web-mvp.json) captures that decision and the remaining limitations. See the [live-model evidence](../evaluation/web-mvp.md) and the [native session proposal](../adr/009-native-session-transport.md) for details.

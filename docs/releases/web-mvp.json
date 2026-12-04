@@ -1,15 +1,14 @@
 {
   "milestone": 8,
-  "status": "awaiting_review",
-  "approvedBy": null,
+  "status": "approved",
+  "approvedBy": "zaferertas",
   "evidence": {
-    "ciRun": null,
+    "ciRun": "Guardrails #14 passed for 7b670f9 on main: https://github.com/zaferertas/knowledge-manager/actions/runs/47369412062",
     "webCrudE2E": "Local pnpm test:e2e passed both CRUD and Ask using Opera. See docs/releases/web-mvp.md.",
     "apiSecurity": "Local node scripts/verify.mjs ci passed HTTP auth, CSRF, owner isolation, and Ask source checks. See docs/releases/web-mvp.md.",
     "openApiContract": "The local HTTP integration test matched docs/api/v1.openapi.json exactly with the production cookie policy."
   },
   "limitations": [
-    "Hosted CI evidence and human approval are outstanding.",
     "Live generation evidence is from the earlier 0.50 threshold run. CPU latency and expected-source coverage varied.",
     "Native session transport requires platform parity tests in Milestone 9."
   ]
