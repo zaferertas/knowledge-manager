@@ -4,10 +4,10 @@ Personal Knowledge Hub is a private notes app. Create and organize plain-text no
 
 ## Local setup
 
-Use Node 24.7 or later in the Node 24 release line and pnpm 12.16.1 on your PATH. Start Docker Desktop or a Docker Engine with Compose.
+Use Node 26.13.1 and pnpm 12.16.1 on your PATH. If you use nvm, run `nvm install` and `nvm use` from the repository root. Start Docker Desktop or a Docker Engine with Compose.
 
 ```sh
-corepack enable pnpm
+npm install --global pnpm@12.16.1
 pnpm install --frozen-lockfile
 cp .env.example .env
 git config --local core.hooksPath .githooks

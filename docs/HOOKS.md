@@ -1,6 +1,6 @@
 # Automated guardrails and agent hooks
 
-**The Milestone 0 workspace uses Node.js 24 and the pnpm version pinned in `package.json`.** The guardrail scripts themselves require Node.js 22+. They are not substitutes for authorization, CSRF, worker race or RAG-evaluation tests.
+**The workspace uses the Node.js and pnpm versions pinned in `package.json`.** The guardrail scripts themselves require Node.js 22+. They are not substitutes for authorization, CSRF, worker race or RAG-evaluation tests.
 
 ## Hook execution and responsibility
 
@@ -38,7 +38,7 @@ This record permits mobile file additions but is **not itself proof** that the r
 
 ## Enable locally
 
-1. Install **Node.js 22+**, Git, and (once the app exists) Corepack/pnpm and a working PostgreSQL+pgvector test service.
+1. Install Git and the workspace versions of Node.js and pnpm, and start a PostgreSQL test service with pgvector.
 2. After committing/extracting these files into your Git repository, enable Git hooks once: `git config core.hooksPath .githooks`.
 3. For **Codex**, work in a trusted project and review/enable the hooks shown by `/hooks`. The `.codex/hooks.json` file is auto-discovered in trusted local Codex projects; trust must be renewed after hook changes. For **Claude Code**, project `.claude/settings.json` adds lifecycle commands; review project settings/trust before using them. Host-specific agent hooks do **not** run automatically in every ChatGPT or remote environment.
 4. Run these directly to validate setup:

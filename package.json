@@ -2,7 +2,7 @@
   "name": "personal-knowledge-hub",
   "private": true,
   "packageManager": "pnpm@12.16.1",
-  "engines": { "node": "^24.7.0" },
+  "engines": { "node": "26.13.1" },
   "scripts": {
     "openapi:export": "pnpm --filter @knowledge-hub/api build && node scripts/export-openapi.mjs",
     "test:e2e": "pnpm --filter @knowledge-hub/api build && pnpm --filter @knowledge-hub/web test:e2e",
