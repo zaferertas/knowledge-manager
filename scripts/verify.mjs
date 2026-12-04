@@ -34,7 +34,12 @@ if (mode === 'ci' && (!fs.existsSync(path.join(ROOT, 'pnpm-lock.yaml')) || !fs.e
 }
 function run(args) {
   console.log(`> pnpm ${args.join(' ')}`);
-  const result = spawnSync('pnpm', args, { cwd: ROOT, stdio: 'inherit', timeout: 180000 });
+  const options = { cwd: ROOT, stdio: 'inherit', timeout: 180000 };
+  let result = spawnSync('pnpm', args, options);
+  if (result.error?.code === 'ENOEXEC' && process.platform !== 'win32') {
+    // The global pnpm install can provide a shell launcher without a shebang.
+    result = spawnSync('/bin/sh', ['-c', 'exec pnpm "$@"', 'pnpm', ...args], options);
+  }
   if (result.error) { console.error(`Unable to invoke pnpm: ${result.error.message}`); process.exit(1); }
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
